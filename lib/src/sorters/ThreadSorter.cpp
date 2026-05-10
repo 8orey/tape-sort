@@ -59,28 +59,24 @@ ThreadSorter::sort_map_stage(ITape &input, FileTapeFactory factory) {
     sorted.set_finished();
   });
 
-  std::thread sorted_to_tapes([&] {
-    std::size_t chunk_idx = 0;
-    for (auto buf = sorted.pop(); buf.has_value(); buf = sorted.pop()) {
+  std::size_t chunk_idx = 0;
+  for (auto buf = sorted.pop(); buf.has_value(); buf = sorted.pop()) {
 
-      auto tmp_tape = factory(dispense_tmp(chunk_idx++));
+    auto tmp_tape = factory(dispense_tmp(chunk_idx++));
 
-      for (std::int32_t val : *buf) {
-        tmp_tape->write(val);
-        tmp_tape->next();
-      }
-
-      empty.push(std::move(*buf));
-
-      tmp_tape->rewind();
-      tmp_tapes.push_back(std::move(tmp_tape));
+    for (std::int32_t val : *buf) {
+      tmp_tape->write(val);
+      tmp_tape->next();
     }
-    // empty.set_finished();
-  });
+
+    empty.push(std::move(*buf));
+
+    tmp_tape->rewind();
+    tmp_tapes.push_back(std::move(tmp_tape));
+  }
 
   empty_to_filled.join();
   filled_to_sorted.join();
-  sorted_to_tapes.join();
 
   return tmp_tapes;
 }
