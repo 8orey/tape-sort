@@ -2,11 +2,13 @@
 Я тестировал на кланге и гцц на последних версиях на wsl 2 ubuntu.
 Сборка:
 
-cmake -B build -S .
-cmake --build build
+cmake --preset release
+cmake --build --preset release
 
 тесты: 
-ctest --test-dir ./build/tests
+ctest --test-dir ./build/release/tests
+или 
+ ./build/release/tests/yadro-tape-tests
 
 Реализовано два вида merge sort. 
 Один с многопоточностью для скрытия задержки IO операций, другой однопоточный.э
